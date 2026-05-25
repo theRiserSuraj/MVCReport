@@ -1,0 +1,59 @@
+﻿@model MVCReportExample.Models.AgeGroupCountModel
+
+<h2>Booth Age Distribution</h2>
+
+<form method="get" asp-action="BoothAgeReport" class="row mb-3">
+
+    <div class="col-md-3">
+        <label>Vidhansabha</label>
+        <input type="number" name="vidhansabhaId" value="@ViewBag.Vidhansabha" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <label>Booth</label>
+        <input type="number" name="boothNumber" value="@ViewBag.Booth" class="form-control" />
+    </div>
+
+    <div class="col-md-2 mt-4">
+        <button class="btn btn-primary">Search</button>
+    </div>
+
+    <div class="col-md-4 mt-4 text-end">
+        <a class="btn btn-danger"
+           asp-action="ExportPdf"
+           asp-route-vidhansabhaId="@ViewBag.Vidhansabha"
+           asp-route-boothNumber="@ViewBag.Booth">PDF</a>
+
+        <a class="btn btn-success"
+           asp-action="ExportExcel"
+           asp-route-vidhansabhaId="@ViewBag.Vidhansabha"
+           asp-route-boothNumber="@ViewBag.Booth">Excel</a>
+
+        <button onclick="window.print()" class="btn btn-secondary">Print</button>
+    </div>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Age Group</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Under 20</td><td>@Model.Under20</td></tr>
+        <tr><td>21-35</td><td>@Model.Age21To35</td></tr>
+        <tr><td>36-50</td><td>@Model.Age36To50</td></tr>
+        <tr><td>51-65</td><td>@Model.Age51To65</td></tr>
+        <tr><td>66-80</td><td>@Model.Age66To80</td></tr>
+        <tr><td>Above 80</td><td>@Model.Above80</td></tr>
+    </tbody>
+</table>
+
+<style>
+    @@media print {
+        form, button, a {
+            display: none !important;
+        }
+    }
+</style>

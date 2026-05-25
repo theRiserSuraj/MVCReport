@@ -1,0 +1,607 @@
+﻿@model List<MVCReportExample.Models.ElectionReportModel>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Analytics Dashboard</title>
+    
+    <!-- Bootstrap 5 with modern theme -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                font-family: 'Inter', sans-serif;
+                padding: 30px;
+                min-height: 100vh;
+            }
+
+            .dashboard-container {
+                max-width: 1600px;
+                margin: 0 auto;
+            }
+
+            /* Modern Glass Morphism Effect */
+            .glass-card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(10px);
+                border-radius: 20px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            h2 {
+                font-weight: 700;
+                margin-bottom: 30px;
+                color: white;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+                font-size: 2.5rem;
+                letter-spacing: -0.5px;
+            }
+
+                h2 i {
+                    background: linear-gradient(135deg, #fff, #f0f0f0);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    margin-right: 10px;
+                }
+
+            /* Filter Card Styling */
+            .filter-card {
+                background: white;
+                padding: 30px;
+                border-radius: 20px;
+                margin-bottom: 30px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                transition: transform 0.3s ease;
+            }
+
+                .filter-card:hover {
+                    transform: translateY(-5px);
+                }
+
+                .filter-card label {
+                    font-weight: 600;
+                    color: #2d3748;
+                    margin-bottom: 8px;
+                    font-size: 0.9rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+            .form-select {
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 12px 16px;
+                font-weight: 500;
+                color: #1a202c;
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+
+                .form-select:focus {
+                    border-color: #667eea;
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                }
+
+            .btn-warning {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                padding: 12px 30px;
+                font-weight: 600;
+                color: white;
+                border-radius: 12px;
+                transition: all 0.3s ease;
+                width: 100%;
+            }
+
+                .btn-warning:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+                    color: white;
+                }
+
+            /* Table Wrapper */
+            .table-wrapper {
+                background: white;
+                padding: 30px;
+                border-radius: 20px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+                margin-bottom: 30px;
+            }
+
+            /* Winner Badge */
+            .winner-badge {
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                color: white;
+                padding: 6px 15px;
+                border-radius: 30px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                display: inline-block;
+                box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            }
+
+                .winner-badge i {
+                    margin-right: 5px;
+                    font-size: 0.8rem;
+                }
+
+            /* Table Row Colors */
+            .table-success {
+                background: linear-gradient(135deg, #dcfce8, #bbf7d0) !important;
+                transition: all 0.3s ease;
+            }
+
+            .table-warning {
+                background: linear-gradient(135deg, #fff1cf, #fed7aa) !important;
+                transition: all 0.3s ease;
+            }
+
+                .table-success:hover, .table-warning:hover {
+                    filter: brightness(0.98);
+                    transform: scale(1.01);
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                }
+
+            /* Export Buttons */
+            .export-buttons {
+                margin-bottom: 25px;
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+                .export-buttons .btn {
+                    padding: 10px 24px;
+                    border-radius: 30px;
+                    font-weight: 600;
+                    font-size: 0.9rem;
+                    border: none;
+                    transition: all 0.3s ease;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+            .btn-success {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+
+            .btn-danger {
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+            }
+
+            .btn-secondary {
+                background: linear-gradient(135deg, #6b7280, #4b5563);
+            }
+
+            .export-buttons .btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            }
+
+            /* Summary Cards */
+            .card {
+                border: none;
+                border-radius: 20px;
+                background: white;
+                padding: 25px 15px;
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+
+                .card::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 4px;
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                }
+
+                .card:hover {
+                    transform: translateY(-10px);
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+                }
+
+                .card h5 {
+                    color: #6b7280;
+                    font-weight: 600;
+                    font-size: 0.95rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 10px;
+                }
+
+                .card h3 {
+                    color: #1a202c;
+                    font-weight: 700;
+                    font-size: 2.2rem;
+                    margin: 0;
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                }
+
+            /* Table Styling */
+            .table {
+                margin-bottom: 0;
+            }
+
+                .table thead th {
+                    background: #f8fafc;
+                    color: #2d3748;
+                    font-weight: 600;
+                    font-size: 0.85rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    padding: 16px 12px;
+                    border-bottom: 2px solid #e2e8f0;
+                }
+
+                .table tbody td {
+                    padding: 14px 12px;
+                    vertical-align: middle;
+                    color: #4a5568;
+                    font-weight: 500;
+                    border-bottom: 1px solid #e2e8f0;
+                }
+
+            /* Pagination */
+            .pagination {
+                gap: 5px;
+            }
+
+            .page-link {
+                border: none;
+                padding: 10px 18px;
+                border-radius: 12px !important;
+                color: #4a5568;
+                font-weight: 600;
+                background: white;
+                transition: all 0.3s ease;
+                margin: 0 3px;
+            }
+
+                .page-link:hover {
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    color: white;
+                    transform: translateY(-2px);
+                    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+                }
+
+            .page-item.active .page-link {
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                color: white;
+                border: none;
+            }
+
+            /* Chart Styling */
+            canvas {
+                max-height: 200px;
+                margin: 20px 0 30px 0;
+                padding: 15px;
+                background: white;
+                border-radius: 20px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            }
+
+            /* Responsive Design */
+            @@media (max-width: 768px) {
+                body {
+                    padding: 15px;
+                }
+            
+                h2 {
+                    font-size: 1.8rem;
+                }
+            
+                .filter-card {
+                    padding: 20px;
+                }
+            
+                .export-buttons {
+                    flex-direction: column;
+                }
+            
+                    .export-buttons .btn {
+                        width: 100%;
+                    }
+            
+                .card {
+                    margin-bottom: 15px;
+                }
+            
+                .table-wrapper {
+                    padding: 15px;
+                    overflow-x: auto;
+                }
+            
+                .table {
+                    min-width: 1200px;
+                }
+            }
+
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 10px;
+                height: 10px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 10px;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                border-radius: 10px;
+            }
+
+                ::-webkit-scrollbar-thumb:hover {
+                    background: linear-gradient(135deg, #764ba2, #667eea);
+                }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <h2 class="text-center">
+            <i class="fa-solid fa-chart-line"></i>
+            Election Analytics Dashboard
+        </h2>
+
+        <form method="get" class="filter-card">
+            <div class="row g-4 align-items-end">
+                <div class="col-md-3">
+                    <label><i class="bi bi-calendar-check me-2"></i><b>Year</b></label>
+                    <select name="year" class="form-select">
+                        <option value="">All Years</option>
+                        @foreach (var y in ViewBag.Years)
+                        {
+                            if (ViewBag.SelectedYear == y)
+                            {
+                                <option value="@y" selected>@y</option>
+                            }
+                            else
+                            {
+                                <option value="@y">@y</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label><i class="bi bi-building me-2"></i><b>Loksabha</b></label>
+                    <select name="loksabhaId" class="form-select">
+                        <option value="">All Constituencies</option>
+                        @foreach (var l in ViewBag.Loksabhas)
+                        {
+                            if (ViewBag.SelectedLoksabha == l.LoksabhaID)
+                            {
+                                <option value="@l.LoksabhaID" selected>@l.Loksabha</option>
+                            }
+                            else
+                            {
+                                <option value="@l.LoksabhaID">@l.Loksabha</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-warning">
+                        <i class="fa fa-filter me-2"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <!-- EXPORT BUTTONS -->
+            <div class="export-buttons">
+                <a class="btn btn-success"
+                       href="@Url.Action("ExportExcel", "Report", new { year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                    <i class="fa fa-file-excel"></i> Export to Excel
+                </a>
+
+                <a class="btn btn-danger"
+                       href="@Url.Action("ExportPdf", "Report", new { year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                    <i class="fa fa-file-pdf"></i> Export to PDF
+                </a>
+
+                <button onclick="window.print()" class="btn btn-secondary">
+                    <i class="fa fa-print"></i> Print Report
+                </button>
+            </div>
+
+            @* //Summary Dashboard *@
+            <div class="row mb-4 g-4">
+                <div class="col-md-3">
+                    <div class="card text-center p-3 shadow">
+                        <h5><i class="bi bi-grid-3x3-gap-fill me-2"></i>Total Seats</h5>
+                        <h3>@ViewBag.Summary.TotalSeats</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center p-3 shadow">
+                        <h5><i class="bi bi-flag-fill me-2" style="color: #00b894;"></i>Congress Wins</h5>
+                        <h3>@ViewBag.Summary.CongressWins</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center p-3 shadow">
+                        <h5><i class="bi bi-flag-fill me-2" style="color: #ff7f50;"></i>BJP Wins</h5>
+                        <h3>@ViewBag.Summary.BJPWins</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center p-3 shadow">
+                        <h5><i class="bi bi-percent me-2"></i>Avg Vote %</h5>
+                        <h3>@ViewBag.Summary.AvgVoteDiff.ToString("0.00")%</h3>
+                    </div>
+                </div>
+            </div>
+
+            @* //Chart presentation *@
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <canvas id="winnerChart" height="100"></canvas>
+            
+            <script>
+                var ctx = document.getElementById('winnerChart').getContext('2d');
+                var chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                labels: ['Congress', 'BJP'],
+                datasets: [{
+                data: [
+                @ViewBag.Summary.CongressWins,
+                @ViewBag.Summary.BJPWins
+                ],
+                backgroundColor: [
+                'rgba(0, 184, 148, 0.8)',
+                'rgba(255, 127, 80, 0.8)'
+                ],
+                borderColor: [
+                'rgba(0, 184, 148, 1)',
+                'rgba(255, 127, 80, 1)'
+                ],
+                borderWidth: 2
+                }]
+                },
+                options: {
+                responsive: true,
+                plugins: {
+                legend: {
+                position: 'bottom',
+                labels: {
+                font: {
+                family: 'Inter',
+                size: 12,
+                weight: '600'
+                }
+                }
+                }
+                }
+                }
+                });
+            </script>
+           
+            @* //Table Representations *@
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Booths</th>
+                            <th>Vidhansabha</th>
+                            <th>Year</th>
+                            <th>Congress</th>
+                            <th>BJP</th>
+                            <th>Margin</th>
+                            <th>% Vote Diff</th>
+                            <th>Valid Votes</th>
+                            <th>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var rowClass = item.Winner.Contains("Congress") ? "table-success" : item.Winner.Contains("BJP") ? "table-warning" : "";
+                            <tr class="@rowClass">
+                                <td><strong>@item.VidhansabhaID</strong></td>
+                                <td>@item.TotalBooths</td>
+                                <td>@item.Vidhansabha</td>
+                                <td>@item.Year</td>
+                                <td><span class="fw-bold">@item.Congreass</span></td>
+                                <td><span class="fw-bold">@item.BJP</span></td>
+                                <td>@item.Margin</td>
+                                <td><span class="badge bg-light text-dark">@item.PerVoteDifference.ToString("0.00")%</span></td>
+                                <td>@item.ValidVotes</td>
+                                <td>
+                                    <span class="winner-badge">
+                                        <i class="fa fa-star"></i>
+                                        @item.Winner
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="mt-4">
+            <ul class="pagination">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                               href="@Url.Action("VidhansabhaReport",
+                                                                                   new { page = 1, year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                            <i class="bi bi-chevron-double-left"></i> First
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                               href="@Url.Action("VidhansabhaReport",
+                                                                                   new { page = ViewBag.CurrentPage - 1, year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                            <i class="bi bi-chevron-left"></i> Prev
+                        </a>
+                    </li>
+                }
+
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link"
+                               href="@Url.Action("VidhansabhaReport",
+                                                                                   new { page = i, year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                               href="@Url.Action("VidhansabhaReport",
+                                                                                   new { page = ViewBag.CurrentPage + 1, year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                               href="@Url.Action("VidhansabhaReport",
+                                                                                   new { page = ViewBag.TotalPages, year = ViewBag.SelectedYear, loksabhaId = ViewBag.SelectedLoksabha })">
+                            Last <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

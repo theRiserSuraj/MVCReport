@@ -1,0 +1,173 @@
+﻿@model List<MVCReportExample.Models.PartyWiseBoothModel>
+
+@{
+    ViewBag.Title = "Party Wise Booth Report";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container-fluid mt-4">
+
+    <!-- ================= TITLE ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary">Party Wise Booth Status</h3>
+
+        <div>
+            <a class="btn btn-danger me-2"
+               href="@Url.Action("ExportPdf", new { 
+                   year = ViewBag.SelectedYear,
+                   loksabhaId = ViewBag.SelectedLoksabha
+               })">
+                Export PDF
+            </a>
+
+            <a class="btn btn-success"
+               href="@Url.Action("ExportExcel", new { 
+                   year = ViewBag.SelectedYear,
+                   loksabhaId = ViewBag.SelectedLoksabha
+               })">
+                Export Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= FILTERS ================= -->
+    <form method="get" class="card p-3 mb-3 shadow-sm">
+        <div class="row">
+
+            <div class="col-md-3">
+                <label class="form-label">Year</label>
+                <input type="number" name="year" value="@ViewBag.SelectedYear" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Loksabha</label>
+                <input type="number" name="loksabhaId" value="@ViewBag.SelectedLoksabha" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Vidhansabha</label>
+                <input type="number" name="vidhansabhaId" value="@ViewBag.SelectedVidhansabha" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">State</label>
+                <input type="number" name="stateId" value="@ViewBag.SelectedState" class="form-control" />
+            </div>
+
+            <div class="col-md-3 mt-2">
+                <label class="form-label">Region</label>
+                <input type="number" name="regionId" value="@ViewBag.SelectedRegion" class="form-control" />
+            </div>
+
+            <div class="col-md-3 mt-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    Apply Filters
+                </button>
+            </div>
+
+            <div class="col-md-3 mt-4">
+                <a href="@Url.Action("Index")" class="btn btn-secondary w-100">
+                    Reset
+                </a>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- ================= TABLE ================= -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped text-center align-middle mb-0">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Year</th>
+                        <th>Total Booths</th>
+                        <th>Congress</th>
+                        <th>BJP</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Year</td>
+                                <td>@item.TotalBooths</td>
+                                <td class="text-success fw-bold">@item.Congress</td>
+                                <td class="text-danger fw-bold">@item.BJP</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-muted">No Data Found</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+    <div class="row mt-3">
+
+        <div class="col-md-4">
+            <div class="card text-white bg-success text-center shadow">
+                <div class="card-body">
+                    <h5>Total Congress</h5>
+                    <h4>@Model.Sum(x => x.Congress)</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-white bg-danger text-center shadow">
+                <div class="card-body">
+                    <h5>Total BJP</h5>
+                    <h4>@Model.Sum(x => x.BJP)</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-white bg-primary text-center shadow">
+                <div class="card-body">
+                    <h5>Total Booths</h5>
+                    <h4>@Model.Sum(x => x.TotalBooths)</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= PAGINATION ================= -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = i,
+                           year = ViewBag.SelectedYear,
+                           loksabhaId = ViewBag.SelectedLoksabha,
+                           vidhansabhaId = ViewBag.SelectedVidhansabha,
+                           stateId = ViewBag.SelectedState,
+                           regionId = ViewBag.SelectedRegion
+                       })">
+                        @i
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+
+</div>

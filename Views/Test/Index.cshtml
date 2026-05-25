@@ -1,0 +1,57 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Duplicate Voters Report";
+}
+
+<h2>Duplicate Voters Report</h2>
+
+@if (Model != null && Model.Rows.Count > 0)
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Booth No</th>
+                <th>Booth Name</th>
+                <th>Section No</th>
+                <th>Section</th>
+                <th>House No</th>
+                <th>Voter Name</th>
+                <th>Relation</th>
+                <th>Father/Husband Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Count</th>
+                <th>Voter No</th>
+                <th>Voter ID</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (System.Data.DataRow row in Model.Rows)
+            {
+                <tr>
+                    <td>@row["BoothNumber"]</td>
+                    <td>@row["BoothName"]</td>
+                    <td>@row["SectionNo"]</td>
+                    <td>@row["Section"]</td>
+                    <td>@row["HouseNo"]</td>
+                    <td>@row["VoterName"]</td>
+                    <td>@row["Relation"]</td>
+                    <td>@row["FN_or_HName"]</td>
+                    <td>@row["Age"]</td>
+                    <td>@row["Gender"]</td>
+                    <td>@row["Count"]</td>
+                    <td>@row["VoterNo"]</td>
+                    <td>@row["VoterID"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">
+        No data found.
+    </div>
+}

@@ -1,0 +1,146 @@
+﻿@model List<MVCReportExample.EntityLayer.VoterList>
+
+@{
+    ViewData["Title"] = "Duplicate Voters Report";
+}
+
+<div class="container-fluid mt-3">
+
+    <h3 class="mb-3 text-primary">Duplicate Voters Report</h3>
+
+    <!-- ✅ FILTER SECTION -->
+    <form method="get" class="row g-2 mb-3">
+
+        <div class="col-md-2">
+            <input type="text" name="year" value="@ViewBag.Year" class="form-control" placeholder="Year" />
+        </div>
+
+        <div class="col-md-2">
+            <input type="number" name="lsid" value="@ViewBag.LoksabhaID" class="form-control" placeholder="Loksabha ID" />
+        </div>
+
+        <div class="col-md-2">
+            <input type="number" name="vsid" value="@ViewBag.VidhansabhaID" class="form-control" placeholder="Vidhansabha ID" />
+        </div>
+
+        <div class="col-md-2">
+            <select name="type" class="form-control">
+                <option value="1" selected="@((int)ViewBag.Type == 1)">Type 1</option>
+                <option value="2" selected="@((int)ViewBag.Type == 2)">Type 2</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Filter</button>
+        </div>
+
+        <!-- ✅ EXPORT BUTTONS -->
+        <div class="col-md-2 text-end">
+            <a class="btn btn-danger"
+                   href="@Url.Action("ExportPdf", new { lsid = ViewBag.LoksabhaID, vsid = ViewBag.VidhansabhaID, year = ViewBag.Year, type = ViewBag.Type })">
+                PDF
+            </a>
+
+            <a class="btn btn-success"
+                   href="@Url.Action("ExportExcel", new { lsid = ViewBag.LoksabhaID, vsid = ViewBag.VidhansabhaID, year = ViewBag.Year, type = ViewBag.Type })">
+                Excel
+            </a>
+        </div>
+
+    </form>
+
+    <!-- ✅ TABLE -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-striped align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>
+                        <a asp-action="Index"
+                               asp-route-sortColumn="BoothNumber"
+                               asp-route-sortDirection="@(ViewBag.SortDirection == "ASC" ? "DESC" : "ASC")"
+                               asp-route-page="@ViewBag.CurrentPage">
+                            Booth
+                        </a>
+                    </th>
+
+                    <th>
+                        <a asp-action="Index"
+                               asp-route-sortColumn="VoterName"
+                               asp-route-sortDirection="@(ViewBag.SortDirection == "ASC" ? "DESC" : "ASC")"
+                               asp-route-page="@ViewBag.CurrentPage">
+                            Name
+                        </a>
+                    </th>
+
+                    <th>House</th>
+                    <th>Relation</th>
+                    <th>Father Name</th>
+
+                    <th>
+                        <a asp-action="Index"
+                               asp-route-sortColumn="Age"
+                               asp-route-sortDirection="@(ViewBag.SortDirection == "ASC" ? "DESC" : "ASC")"
+                               asp-route-page="@ViewBag.CurrentPage">
+                            Age
+                        </a>
+                    </th>
+
+                    <th>Gender</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.BoothNumber</td>
+                            <td>@item.VoterName</td>
+                            <td>@item.HouseNo</td>
+                            <td>@item.Relation</td>
+                            <td>@item.FN_or_HName</td>
+                            <td>@item.Age</td>
+                            <td>@item.Gender</td>
+                            <td>
+                                <span class="badge bg-danger">@item.Count</span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">
+                            No Data Found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+    <!-- ✅ PAGINATION -->
+    <div class="d-flex justify-content-between mt-3">
+
+        <div>
+            <span class="text-muted">Page: @ViewBag.CurrentPage</span>
+        </div>
+
+        <div>
+            <a class="btn btn-outline-primary btn-sm"
+               href="@Url.Action("Index", new { page = 1 })">First</a>
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1 })">Prev</a>
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1 })">Next</a>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,267 @@
+﻿@model List<MVCReportExample.Models.VidhansabhaAllYearModel>
+
+@{
+    ViewBag.Title = "Vidhansabha Booth Report";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card-modern {
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .table thead {
+        background: #343a40;
+        color: white;
+    }
+
+    .badge-winner {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .pagination .page-link {
+        border-radius: 10px;
+        margin: 2px;
+    }
+
+    .header-box {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+
+    <!-- ERROR -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-warning">@ViewBag.Error</div>
+    }
+
+    <!-- HEADER -->
+    <div class="header-box d-flex justify-content-between align-items-center">
+        <h3 class="fw-bold text-primary">📊 Vidhansabha Booth Analytics</h3>
+
+        <div>
+            <a class="btn btn-danger me-2"
+               href="@Url.Action("ExportPdf", new {
+                   mappingYear = ViewBag.MappingYear,
+                   vidhansabhaId = ViewBag.VidhansabhaId
+               })">
+                📄 PDF
+            </a>
+
+            <a class="btn btn-success"
+               href="@Url.Action("ExportExcel", new {
+                   mappingYear = ViewBag.MappingYear,
+                   vidhansabhaId = ViewBag.VidhansabhaId
+               })">
+                📊 Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <form method="get" class="card-modern p-3 mb-3 bg-white">
+        <div class="row">
+
+            <div class="col-md-4">
+                <label class="fw-semibold">Mapping Year</label>
+               <!-- Mapping Year -->
+<select name="mappingYear" class="form-control">
+    <option value="">Select Year</option>
+    @foreach (int y in ViewBag.Years)
+    {
+        <option value="@y" selected="@(ViewBag.MappingYear == y)">
+            @y
+        </option>
+    }
+</select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="fw-semibold">Vidhansabha</label>
+               <select name="vidhansabhaId" class="form-control">
+    <option value="">Select Vidhansabha</option>
+    @foreach (MVCReportExample.Models.DropdownItem v in ViewBag.Vidhansabhas)
+    {
+        <option value="@v.Id" selected="@(ViewBag.VidhansabhaId == v.Id)">
+            @v.Name
+        </option>
+    }
+</select>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-primary w-100">Apply Filters</button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- SUMMARY -->
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="row mb-3">
+
+            <div class="col-md-4">
+                <div class="card-modern bg-primary text-white text-center p-3">
+                    <h6>Total Voters</h6>
+                    <h4>@Model.Sum(x => x.TotalVoters)</h4>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-modern bg-success text-white text-center p-3">
+                    <h6>Congress Votes</h6>
+                    <h4>@Model.Sum(x => x.APartyVotes)</h4>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-modern bg-danger text-white text-center p-3">
+                    <h6>BJP Votes</h6>
+                    <h4>@Model.Sum(x => x.BPartyVotes)</h4>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <!-- TABLE -->
+    <div class="card-modern bg-white p-3">
+        <div class="table-responsive" style="max-height:600px; overflow:auto;">
+
+            <table class="table table-hover text-center align-middle">
+
+                <thead class="sticky-top">
+                    <tr>
+                        <th>Year</th>
+                        <th>Booth</th>
+                        <th>Block</th>
+                        <th>Voters</th>
+                        <th>Congress</th>
+                        <th>BJP</th>
+                        <th>Winner</th>
+                        <th>% Diff</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            var isCongress = item.Party_Winn?.Contains("Congress") == true;
+                            var isBjp = item.Party_Winn?.Contains("BJP") == true;
+
+                            <tr class="@(isCongress ? "table-success" : isBjp ? "table-warning" : "")">
+
+                                <td>@item.Year1</td>
+                                <td>@item.BoothNumber</td>
+                                <td>@(item.BlockName ?? "-")</td>
+                                <td>@item.TotalVoters</td>
+
+                                <td class="fw-bold text-success">@item.APartyVotes</td>
+                                <td class="fw-bold text-danger">@item.BPartyVotes</td>
+
+                                <td>
+                                    <span class="badge badge-winner @(isCongress ? "bg-success" : "bg-danger")">
+                                        @item.Party_Winn
+                                    </span>
+                                </td>
+
+                                <td>@($"{item.PerVoteDifference:0.00}%")</td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-muted">No Data Found</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- PAGINATION (FIXED + MODERN) -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+
+                <!-- FIRST -->
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = 1,
+                           mappingYear = ViewBag.MappingYear,
+                           vidhansabhaId = ViewBag.VidhansabhaId
+                       })">
+                        ⏮ First
+                    </a>
+                </li>
+
+                <!-- PREVIOUS -->
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = ViewBag.CurrentPage - 1,
+                           mappingYear = ViewBag.MappingYear,
+                           vidhansabhaId = ViewBag.VidhansabhaId
+                       })">
+                        ◀ Prev
+                    </a>
+                </li>
+
+                <!-- PAGE INFO -->
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page @ViewBag.CurrentPage of @ViewBag.TotalPages
+                    </span>
+                </li>
+
+                <!-- NEXT -->
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = ViewBag.CurrentPage + 1,
+                           mappingYear = ViewBag.MappingYear,
+                           vidhansabhaId = ViewBag.VidhansabhaId
+                       })">
+                        Next ▶
+                    </a>
+                </li>
+
+                <!-- LAST -->
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = ViewBag.TotalPages,
+                           mappingYear = ViewBag.MappingYear,
+                           vidhansabhaId = ViewBag.VidhansabhaId
+                       })">
+                        Last ⏭
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+
+</div>

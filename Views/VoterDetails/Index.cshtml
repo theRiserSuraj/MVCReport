@@ -1,0 +1,227 @@
+﻿@model List<MVCReportExample.Models.VoterDetailsModel>
+
+@{
+    ViewData["Title"] = "Voter Report";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 0;
+
+    string sortColumn = ViewBag.SortColumn ?? "VoterName";
+    string sortDirection = ViewBag.SortDirection ?? "ASC";
+
+    Func<string, string> getSortDir = (col) =>
+        sortColumn == col && sortDirection == "ASC" ? "DESC" : "ASC";
+}
+
+<h2 class="mb-3">Voter Details Report</h2>
+
+<!-- ================= FILTERS ================= -->
+<form method="get" class="row g-2 mb-3">
+
+    <div class="col-md-2">
+       The tag helper 'option' must not have C# in the element's attribute declaration area.
+    </div>
+
+    <div class="col-md-3">
+       <select name="loksabhaId" class="form-control">
+    <option value="">All Loksabha</option>
+
+    @foreach (var l in (List<MVCReportExample.Models.LoksabhaModel>)(ViewBag.Loksabhas ?? new List<MVCReportExample.Models.LoksabhaModel>()))
+    {
+        if (ViewBag.SelectedLoksabha == l.LoksabhaID)
+        {
+            <option value="@l.LoksabhaID" selected="selected">@l.Loksabha</option>
+        }
+        else
+        {
+            <option value="@l.LoksabhaID">@l.Loksabha</option>
+        }
+    }
+</select>
+    </div>
+
+    <div class="col-md-2">
+        <input type="number" name="boothNumber" class="form-control"
+               placeholder="Booth No" value="@ViewBag.SelectedBooth" />
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Filter</button>
+    </div>
+
+    <div class="col-md-2">
+        <a class="btn btn-secondary w-100" href="@Url.Action("Index")">Reset</a>
+    </div>
+
+</form>
+
+<!-- ================= EXPORT ================= -->
+<div class="mb-3">
+    <a class="btn btn-danger"
+       href="@Url.Action("ExportPdf", new {
+           year = ViewBag.SelectedYear,
+           loksabhaId = ViewBag.SelectedLoksabha,
+           boothNumber = ViewBag.SelectedBooth,
+           sortColumn,
+           sortDirection
+       })">
+        Export PDF
+    </a>
+
+    <a class="btn btn-success"
+       href="@Url.Action("ExportExcel", new {
+           year = ViewBag.SelectedYear,
+           loksabhaId = ViewBag.SelectedLoksabha,
+           boothNumber = ViewBag.SelectedBooth,
+           sortColumn,
+           sortDirection
+       })">
+        Export Excel
+    </a>
+</div>
+
+<!-- ================= TABLE ================= -->
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>
+                <a href="@Url.Action("Index", new {
+                        sortColumn = "VoterId",
+                        sortDirection = getSortDir("VoterId"),
+                        year = ViewBag.SelectedYear,
+                        loksabhaId = ViewBag.SelectedLoksabha,
+                        boothNumber = ViewBag.SelectedBooth
+                    })">ID</a>
+            </th>
+            <th>
+                <a href="@Url.Action("Index", new {
+                        sortColumn = "VoterName",
+                        sortDirection = getSortDir("VoterName"),
+                        year = ViewBag.SelectedYear,
+                        loksabhaId = ViewBag.SelectedLoksabha,
+                        boothNumber = ViewBag.SelectedBooth
+                    })">Name</a>
+            </th>
+            <th>Father</th>
+            <th>
+                <a href="@Url.Action("Index", new {
+                        sortColumn = "Age",
+                        sortDirection = getSortDir("Age"),
+                        year = ViewBag.SelectedYear,
+                        loksabhaId = ViewBag.SelectedLoksabha,
+                        boothNumber = ViewBag.SelectedBooth
+                    })">Age</a>
+            </th>
+            <th>Gender</th>
+            <th>
+                <a href="@Url.Action("Index", new {
+                        sortColumn = "BoothNumber",
+                        sortDirection = getSortDir("BoothNumber"),
+                        year = ViewBag.SelectedYear,
+                        loksabhaId = ViewBag.SelectedLoksabha,
+                        boothNumber = ViewBag.SelectedBooth
+                    })">Booth</a>
+            </th>
+            <th>
+                <a href="@Url.Action("Index", new {
+                        sortColumn = "Year",
+                        sortDirection = getSortDir("Year"),
+                        year = ViewBag.SelectedYear,
+                        loksabhaId = ViewBag.SelectedLoksabha,
+                        boothNumber = ViewBag.SelectedBooth
+                    })">Year</a>
+            </th>
+            <th>Mobile</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.VoterId</td>
+                    <td>@item.VoterName</td>
+                    <td>@item.FatherName</td>
+                    <td>@item.Age</td>
+                    <td>@item.Gender</td>
+                    <td>@item.BoothNumber</td>
+                    <td>@item.Year</td>
+                    <td>@item.Mobile</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center text-danger">
+                    No Data Found
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ================= PAGINATION ================= -->
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            <!-- PREV -->
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   href="@Url.Action("Index", new {
+                       page = currentPage - 1,
+                       year = ViewBag.SelectedYear,
+                       loksabhaId = ViewBag.SelectedLoksabha,
+                       boothNumber = ViewBag.SelectedBooth,
+                       sortColumn,
+                       sortDirection
+                   })">
+                    Prev
+                </a>
+            </li>
+
+            <!-- NUMBERS -->
+            @{
+                int start = Math.Max(1, currentPage - 2);
+                int end = Math.Min(totalPages, currentPage + 2);
+            }
+
+            @for (int i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = i,
+                           year = ViewBag.SelectedYear,
+                           loksabhaId = ViewBag.SelectedLoksabha,
+                           boothNumber = ViewBag.SelectedBooth,
+                           sortColumn,
+                           sortDirection
+                       })">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <!-- NEXT -->
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                <a class="page-link"
+                   href="@Url.Action("Index", new {
+                       page = currentPage + 1,
+                       year = ViewBag.SelectedYear,
+                       loksabhaId = ViewBag.SelectedLoksabha,
+                       boothNumber = ViewBag.SelectedBooth,
+                       sortColumn,
+                       sortDirection
+                   })">
+                    Next
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+}

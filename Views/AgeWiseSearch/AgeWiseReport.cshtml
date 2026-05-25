@@ -1,0 +1,197 @@
+﻿@model List<MVCReportExample.Models.AgeWiseVoterModel>
+
+@{
+    ViewBag.Title = "Age Wise Report";
+}
+
+<h2 class="mb-3">Age Wise Voter Report</h2>
+
+<!-- ================= FILTER SECTION ================= -->
+<form method="get" asp-action="AgeWiseReport" class="row mb-3">
+
+    <div class="col-md-2">
+        <label>Year</label>
+        <input type="number" name="year" value="@ViewBag.SelectedYear" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <label>Vidhansabha ID</label>
+        <input type="number" name="vidhansabhaId" value="@ViewBag.SelectedVidhansabha" class="form-control" />
+    </div>
+
+    <div class="col-md-2">
+        <label>Condition</label>
+        <select name="condition" class="form-control">
+            <option value="1" selected="@(ViewBag.SelectedCondition == 1)">18-25</option>
+            <option value="2" selected="@(ViewBag.SelectedCondition == 2)">26-40</option>
+            <option value="3" selected="@(ViewBag.SelectedCondition == 3)">41-60</option>
+            <option value="4" selected="@(ViewBag.SelectedCondition == 4)">60+</option>
+        </select>
+    </div>
+
+    <div class="col-md-2 mt-4">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+
+    <div class="col-md-3 mt-4 text-end">
+        <a class="btn btn-danger"
+               asp-action="ExportPdf"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            PDF
+        </a>
+
+        <a class="btn btn-success"
+               asp-action="ExportExcel"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            Excel
+        </a>
+
+        <button onclick="window.print()" class="btn btn-secondary">Print</button>
+    </div>
+</form>
+
+<!-- ================= TABLE ================= -->
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>
+                <a asp-action="AgeWiseReport"
+                       asp-route-sortColumn="BoothNumber"
+                       asp-route-sortDirection="@ViewBag.ToggleDirection"
+                       asp-route-page="1"
+                       asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+                       asp-route-year="@ViewBag.SelectedYear"
+                       asp-route-condition="@ViewBag.SelectedCondition">
+                    Booth
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="AgeWiseReport"
+                       asp-route-sortColumn="Voter_Name"
+                       asp-route-sortDirection="@ViewBag.ToggleDirection"
+                       asp-route-page="1"
+                       asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+                       asp-route-year="@ViewBag.SelectedYear"
+                       asp-route-condition="@ViewBag.SelectedCondition">
+                    Voter Name
+                </a>
+            </th>
+
+            <th>AC</th>
+            <th>Anubhag</th>
+            <th>Nirwachan</th>
+            <th>Relative</th>
+            <th>House</th>
+
+            <th>
+                <a asp-action="AgeWiseReport"
+                       asp-route-sortColumn="Age"
+                       asp-route-sortDirection="@ViewBag.ToggleDirection"
+                       asp-route-page="1"
+                       asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+                       asp-route-year="@ViewBag.SelectedYear"
+                       asp-route-condition="@ViewBag.SelectedCondition">
+                    Age
+                </a>
+            </th>
+
+            <th>Gender</th>
+            <th>Mobile</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.BoothNumber</td>
+                    <td>@item.Voter_Name</td>
+                    <td>@item.Vidhansabha</td>
+                    <td>@item.Anubhag</td>
+                    <td>@item.Nirwachan_No</td>
+                    <td>@item.Relative_Name</td>
+                    <td>@item.House_No</td>
+                    <td>@item.Age</td>
+                    <td>@item.Gender</td>
+                    <td>@item.Mobile_No</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="10" class="text-center">No Data Found</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ================= PAGINATION ================= -->
+<div class="d-flex justify-content-between align-items-center">
+
+    <div>
+        Total Records: <b>@ViewBag.TotalRecords</b>
+    </div>
+
+    <div>
+        Page <b>@ViewBag.CurrentPage</b> of <b>@ViewBag.TotalPages</b>
+    </div>
+
+    <div>
+        <!-- First -->
+        <a class="btn btn-sm btn-primary @(ViewBag.CurrentPage == 1 ? "disabled" : "")"
+               asp-action="AgeWiseReport"
+               asp-route-page="1"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            First
+        </a>
+
+        <!-- Prev -->
+        <a class="btn btn-sm btn-primary @(ViewBag.CurrentPage == 1 ? "disabled" : "")"
+               asp-action="AgeWiseReport"
+               asp-route-page="@(ViewBag.CurrentPage - 1)"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            Prev
+        </a>
+
+        <!-- Next -->
+        <a class="btn btn-sm btn-primary @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")"
+               asp-action="AgeWiseReport"
+               asp-route-page="@(ViewBag.CurrentPage + 1)"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            Next
+        </a>
+
+        <!-- Last -->
+        <a class="btn btn-sm btn-primary @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")"
+               asp-action="AgeWiseReport"
+               asp-route-page="@ViewBag.TotalPages"
+               asp-route-vidhansabhaId="@ViewBag.SelectedVidhansabha"
+               asp-route-year="@ViewBag.SelectedYear"
+               asp-route-condition="@ViewBag.SelectedCondition">
+            Last
+        </a>
+    </div>
+</div>
+
+<!-- ================= PRINT STYLE ================= -->
+<style>
+    @@media print {
+        button, a, form {
+            display: none !important;
+        }
+    }
+</style>
